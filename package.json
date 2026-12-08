@@ -1,15 +1,8 @@
 {
   "name": "pern-storefront-root",
   "private": true,
-  "scripts": {
-    "dev": "concurrently -n server,client -c blue,green \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
-    "build": "npm --prefix client run build",
-    "start": "npm --prefix server start",
-    "db:push": "npm --prefix server run db:push",
-    "db:seed": "npm --prefix server run db:seed"
-  },
   "dependencies": {
-    "@prisma/client": "^6.16.3",
+    "@prisma/client": "^5.22.0",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
@@ -20,6 +13,6 @@
     "stripe": "^17.3.1"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "prisma": "^5.22.0"
   }
 }
