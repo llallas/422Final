@@ -1,0 +1,64 @@
+generator client {
+    provider      = "prisma-client-js"
+    engineType    = "client"
+    binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model User {
+    id           Int        @id @default(autoincrement())
+    name         String
+    email        String     @unique
+    passwordHash String
+    createdAt    DateTime   @default(now())
+    cartItems    CartItem[]
+    orders       Order[]
+}
+
+model Product {
+    id          Int         @id @default(autoincrement())
+    name        String      @unique
+    price       Float
+    image       String
+    description String
+    stock       Int
+    createdAt   DateTime    @default(now())
+    cartItems   CartItem[]
+    orderItems  OrderItem[]
+}
+
+model CartItem {
+    id        Int     @id @default(autoincrement())
+    userId    Int
+    productId Int
+    quantity  Int     @default(1)
+    user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+    product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+    @@unique([userId, productId])
+}
+
+model Order {
+    id              Int         @id @default(autoincrement())
+    userId          Int
+    totalAmount     Float
+    status          String      @default("PAID")
+    stripeSessionId String      @unique
+    createdAt       DateTime    @default(now())
+    user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+    items           OrderItem[]
+}
+
+model OrderItem {
+    id        Int     @id @default(autoincrement())
+    orderId   Int
+    productId Int
+    quantity  Int
+    price     Float
+    order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    product   Product @relation(fields: [productId], references: [id])
+}
