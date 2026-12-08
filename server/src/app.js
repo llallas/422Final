@@ -7,16 +7,21 @@ const rateLimit = require("express-rate-limit");
 const Stripe = require("stripe");
 const prisma = require("./prisma");
 
+function getStripe() {
+  if (!process.env.STRIPE_SECRET_KEY) {
+    throw new Error("STRIPE_SECRET_KEY is not configured.");
+  }
+  return new Stripe(process.env.STRIPE_SECRET_KEY);
+}
+
 const app = express();
 const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY)
   : null;
-
 // Needed so express-rate-limit works behind Netlify's proxy
 app.set("trust proxy", 1);
 
-const allowedOrigins = (process.env.CLIENT_URL ||
-  "http://localhost:5173")
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
   .split(",")
   .map((origin) => origin.trim().replace(/\/$/, ""));
 const allowedOrigin = allowedOrigins[0];
@@ -582,5 +587,6 @@ router.get("/orders", requireAuth, async (req, res) => {
 // Mount on both paths so local dev (/api) and Netlify Functions both resolve cleanly
 app.use("/api", router);
 app.use("/.netlify/functions/api", router);
+app.use("/", router);
 
 module.exports = app;
